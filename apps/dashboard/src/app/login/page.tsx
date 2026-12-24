@@ -19,71 +19,31 @@ export default function Login() {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!url || !key) {
-        throw new Error(
-          'Config ausente: NEXT_PUBLIC_SUPABASE_URL/_ANON_KEY não estão no bundle. ' +
-            'Defina em vercel.com → Settings → Environment Variables e refaça o deploy.',
-        );
+        throw new Error('Login indisponível');
       }
       const supabase = createBrowserClient(url, key);
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        setError(error.message);
+        setError('Não foi possível entrar. Confira os dados e tente novamente.');
         return;
       }
       router.push('/drivers');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+    } catch {
+      setError('Não foi possível entrar agora. Tente novamente em instantes.');
     } finally {
       setLoading(false);
     }
   }
 
-  function fillDemo() {
-    setEmail('gestor.demo@appmotoristas.dev');
-    setPassword('AppMotoristas!2026');
-  }
-
   return (
     <main className="page" style={{ maxWidth: 420 }}>
       <h1>Entrar no painel</h1>
-      <div
-        className="card"
-        style={{
-          background: 'rgba(99, 102, 241, 0.08)',
-          border: '1px solid rgba(99, 102, 241, 0.3)',
-          marginBottom: 16,
-          fontSize: 13,
-          lineHeight: 1.5,
-        }}
-      >
-        <strong>Acesso demo (piloto-sombra)</strong>
-        <div style={{ color: 'var(--muted)', marginTop: 4 }}>
-          Email: <code>gestor.demo@appmotoristas.dev</code>
-          <br />
-          Senha: <code>AppMotoristas!2026</code>
-        </div>
-        <button
-          type="button"
-          onClick={fillDemo}
-          style={{
-            marginTop: 8,
-            background: 'transparent',
-            border: '1px solid var(--border)',
-            color: 'var(--text)',
-            padding: '6px 10px',
-            borderRadius: 6,
-            fontSize: 12,
-            cursor: 'pointer',
-          }}
-        >
-          Preencher campos
-        </button>
-      </div>
       <form onSubmit={submit} className="card" style={{ display: 'grid', gap: 12 }}>
         <label>
           <div style={{ color: 'var(--muted)', fontSize: 12 }}>E-mail</div>
           <input
             type="email"
+            autoComplete="username"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -94,13 +54,14 @@ export default function Login() {
           <div style={{ color: 'var(--muted)', fontSize: 12 }}>Senha</div>
           <input
             type="password"
+            autoComplete="current-password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             style={inputStyle}
           />
         </label>
-        {error ? <p style={{ color: 'var(--red)' }}>{error}</p> : null}
+        {error ? <p role="alert" style={{ color: 'var(--red)' }}>{error}</p> : null}
         <button
           type="submit"
           disabled={loading}
